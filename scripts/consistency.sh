@@ -6,7 +6,14 @@ reps=$2
 
 fastme=fastme-2.1.6.4/src/fastme
 
-outfile=${taxa%000}k.tsv
+key=${taxa%000}k
+
+# keep 1k results for further analysis; discard 10k results to save space
+if [[ "$key" == "1k" ]]; then
+  mkdir -p $key
+fi
+
+outfile=$key.tsv
 
 for s in $(seq 0 $((reps - 1))); do
   # sample sequences
@@ -28,5 +35,12 @@ for s in $(seq 0 $((reps - 1))); do
   # Compare
   python utils/bme_compare.py $s.skbio.nwk $s.fastme.nwk $s.phy >> $outfile
 
-  rm $s.phy $s.aln $s.skbio.nwk $s.fastme.nwk
+  rm $s.aln
+  if [[ "$key" == "1k" ]]; then
+    mv $s.phy $s.skbio.nwk $s.fastme.nwk $key/
+    gzip $key/$s.phy
+  else
+    rm $s.phy $s.skbio.nwk $s.fastme.nwk
+  fi
+
 done

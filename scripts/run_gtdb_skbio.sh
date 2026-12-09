@@ -17,6 +17,6 @@ timer=$(which time)
 mkdir -p $outdir
 for rep in $(seq 0 $((reps - 1))); do
   $timer -a -o $outdir/full.tsv -f "skbio\t%e\t%M" \
-    python scripts/run_skbio.py $infile $outdir/skbio.$rep.nwk |\
+    python scripts/run_gtdb_skbio.py $infile $outdir/skbio.$rep.nwk |\
     sed 's/^/skbio\t'$rep'\t/' >> $outdir/calc.tsv
 done

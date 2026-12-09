@@ -1,0 +1,144 @@
+--- _me.old.py	2026-12-08 21:24:39.329290529 -0700
++++ _me.new.py	2026-12-08 21:37:45.765508551 -0700
+@@ -108,6 +108,7 @@
+ 
+ """
+ 
++from time import perf_counter
+ from heapq import heapify, heappop
+ 
+ import numpy as np
+@@ -406,12 +407,12 @@
+         dm = DistanceMatrix(dm)
+ 
+     # reconstruct tree topology and branch lengths using BME
+-    tree, lens = _bme(dm.data, **kwargs)
++    tree, lens, times = _bme(dm.data, **kwargs)
+ 
+     if neg_as_zero:
+         lens[lens < 0] = 0
+ 
+-    return _to_treenode(tree, dm.ids, lens, unroot=True)
++    return _to_treenode(tree, dm.ids, lens, unroot=True), times
+ 
+ 
+ def nni(tree, dm, balanced=True, neg_as_zero=True):
+@@ -861,22 +862,37 @@
+     args1 = (adm, adk, tree)
+     args2 = (order, sizes, deeps)
+ 
++    times = [0.0] * 4
++
+     # current number of nodes in the tree (n = 2 * k - 3)
+     n = 3
+ 
++    start = perf_counter()
+     for k in range(3, nest_th):
+         # Calculate balanced average distances from new taxon to existing subtrees.
+         adk_func(n, k, dm, adk, tree, order)
++        stop = perf_counter()
++        times[0] += stop - start
++        start = stop
+ 
+         # Find the branch with minimum length change, into which the new taxon will be
+         # inserted. Return value is the preorder index of the node under this branch.
+         itag = _bal_min_branch(n, lens, *args1, order)
++        stop = perf_counter()
++        times[1] += stop - start
++        start = stop
+ 
+         # Update balanced average distance matrix between all subtrees.
+         _bal_avgdist_insert(n, itag, *args1, *args2, diffs, npots, ancs, ancx)
++        stop = perf_counter()
++        times[2] += stop - start
++        start = stop
+ 
+         # Update tree topology with the inserted taxon.
+         _insert_taxon(k, itag, sizes[order[itag]], tree, order)
++        stop = perf_counter()
++        times[3] += stop - start
++        start = stop
+ 
+         n += 2
+ 
+@@ -912,9 +928,18 @@
+ 
+     args3 = (ancs, ancx, segs, lvls)
+ 
++    start = perf_counter()
+     for k in range(nest_th, flat_th):
+         adk_func(n, k, dm, adk, tree, order)
++        stop = perf_counter()
++        times[0] += stop - start
++        start = stop
++
+         itag = _bal_min_branch(n, lens, *args1, order)
++        stop = perf_counter()
++        times[1] += stop - start
++        start = stop
++
+         tag = order[itag]
+         size = sizes[tag]
+ 
+@@ -936,8 +961,15 @@
+         _bal_avgdist_nest(
+             itag, deep, adm, *args2, diffs, npots, *args3, nc, chunks, chusegs
+         )
++        stop = perf_counter()
++        times[2] += stop - start
++        start = stop
+ 
+         _insert_taxon(k, itag, size, tree, order)
++        stop = perf_counter()
++        times[3] += stop - start
++        start = stop
++
+         n += 2
+ 
+     ### Phase 3: Parallel (nested and flat) ###
+@@ -953,13 +985,21 @@
+     # index of root that marks each clade
+     clades = np.empty(N, dtype=int)
+ 
++    start = perf_counter()
+     for k in range(flat_th, m):
+         adk_func(n, k, dm, adk, tree, order)
++        stop = perf_counter()
++        times[0] += stop - start
++        start = stop
+ 
+         # Find the branch with minimum length change (parallel).
+         itag = _bal_min_branch_p(
+             n, lens, *args1, order, sizes, enc, clades, chunks, roots, rlens
+         )
++        stop = perf_counter()
++        times[1] += stop - start
++        start = stop
++
+         tag = order[itag]
+         size = sizes[tag]
+         deep = deeps[tag]
+@@ -981,15 +1021,22 @@
+         _bal_avgdist_nest(
+             itag, deep, adm, *args2, diffs, npots, *args3, nc, chunks, chusegs
+         )
++        stop = perf_counter()
++        times[2] += stop - start
++        start = stop
+ 
+         _insert_taxon(k, itag, size, tree, order)
++        stop = perf_counter()
++        times[3] += stop - start
++        start = stop
++
+         n += 2
+ 
+     ### Calculate branch lengths. ###
+ 
+     _bal_lengths(lens, adm, tree)
+ 
+-    return tree, lens
++    return tree, lens, times
+ 
+ 
+ def _fastnni(dm, tree, order, lens):
