@@ -13,7 +13,7 @@ Have Python installed in your system. Execute the following command:
 pip install -I git+https://github.com/qiyunzhu/scikit-bio.git@parame
 ```
 
-This command installs a specific branch of the scikit-bio package that houses the optimized BME algorithm. It was later merged into the upstream main branch, and shipped in [scikit-bio 0.7.3](https://github.com/scikit-bio/scikit-bio/releases/tag/0.7.3). To install the standard release of scikit-bio, refer to this [guideline](https://scikit.bio/install.html).
+This command installs a specific branch of the scikit-bio package that houses the optimized BME algorithm. It was later merged into the upstream main branch, and shipped in [scikit-bio 0.7.3](https://github.com/scikit-bio/scikit-bio/releases/tag/0.7.3). The code remained unchanged in scikit-bio 0.7.4, but it may be modified in future releases. To install the standard release of scikit-bio, refer to this [guideline](https://scikit.bio/install.html).
 
 We recommend that you experiment this in a sandbox environment, managed by e.g., `venv`, `uv` or `conda`.
 
@@ -238,7 +238,15 @@ for taxa in 1000 10000; do
 done
 ```
 
-The outputs are `1k.tsv`, `10k.tsv`.
+The outputs are `1k.tsv`, `10k.tsv`. Additionally, the distance matrices and output trees of 1k are stored for the next analysis. They can be removed after the analysis is completed.
+
+We identified the specific iteration where scikit-bio and FastME chose different insertion points leading to divergent tree growth for the 1k analysis.
+
+```bash
+bash scripts/find_diverge.sh
+```
+
+The output is `diverge.tsv`.
 
 
 ## Case study

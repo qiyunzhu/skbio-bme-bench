@@ -12,7 +12,7 @@ tar xf fastme-2.1.6.4.tar.gz
 # 2. When `-c` is specified, FastME will exit immediately after reading the
 #    distance matrix. This helps to assess the time and memory required for
 #    distance matrix alone.
-patch fastme-2.1.6.4/src/fastme.c < utils/fastme.c.patch
+patch fastme-2.1.6.4/src/fastme.c < patch/fastme.c.patch
 
 # Compile the patched source code.
 cd fastme-2.1.6.4

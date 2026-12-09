@@ -15,7 +15,7 @@ outdir=skbio
 sample=200000
 seed=0
 threads=(1 8 32)
-reps=1
+reps=3
 
 timer=$(which time)
 
